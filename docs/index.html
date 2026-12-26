@@ -4,8 +4,12 @@
 <title>jp-rail-map · 路線を地図に描く</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#122e36;font:16px/1.6 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:clamp(15px,4vw,52px)}header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:bold 14px monospace;color:#03675f}header b{padding:8px;background:#07685e;color:white;border-radius:7px}header small{margin-left:auto}h1{font-size:clamp(25px,5vw,38px);letter-spacing:-.04em;margin:34px 0 10px}p{margin:8px 0 24px;color:#526368}section{background:white;border:1px solid #d6e0dc;border-radius:16px;padding:clamp(13px,3vw,28px)}form,#mount>div{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label,#mount{flex:1 1 155px;font-size:13px;font-weight:bold;color:#486169}#mount{flex-basis:100%}label:has(textarea){flex-basis:100%}button,input,select,textarea{font:16px/1.4 system-ui;color:#132c33;min-height:46px;padding:10px;border:1px solid #afc3c1;border-radius:8px;background:#fff;min-width:0;max-width:100%}input,textarea,label select{width:100%;display:block;margin-top:6px}select{flex:1 1 140px}button{background:#07685e;color:white;font-weight:bold;cursor:pointer;padding-inline:22px;border:none}button:hover{background:#04534d}#rows{margin:20px 0}article{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:12px 0;border-bottom:1px solid #e1eae7}article span{font-size:14px;color:#506467}article strong{margin-left:auto;color:#007369}summary{cursor:pointer;color:#426063}pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f5;padding:18px;border-radius:9px;font:13px/1.6 monospace;max-height:360px}footer{margin:22px 0;font-size:13px}ul{padding:0;margin:0;width:100%;max-height:210px;overflow:auto}li{cursor:pointer;list-style:none;padding:8px}li[aria-selected=true],li:hover{background:#d6f4ee}svg{display:block;width:100%;background:#f7faf9;border-radius:12px;margin-top:20px}#error{color:#aa3a25}
+p.purpose{max-width:48em;line-height:1.65;margin:0 0 1em}h2.use-case{font-size:1.06rem;line-height:1.5;letter-spacing:normal;text-transform:none;margin:0 0 .35em;text-wrap:pretty}h2.use-case+p{margin-top:0;line-height:1.6}
 </style>
-<main><header><b>04</b> jp-rail-map <small>OFFLINE  /  NO API KEY</small></header><h1>路線を地図に描く</h1><p>指定範囲にある線路を SVG で表示します。路線名を空にすると他の路線も見られます。</p><section><form><label>地域<select id="area"><option value="0">東京</option><option value="1">大阪</option><option value="2">福岡</option></select></label><label>路線名（任意）<input id="q" placeholder="山手線"></label><label>線の色<input type="color" value="#007b72" id="color"></label><button>実行する</button></form><div id="error" role="alert"></div><div id="graphic"></div><div id="rows" aria-live="polite"></div><details><summary>JSON を見る</summary><pre id="result"></pre></details></section>
+<main><header><b>04</b> jp-rail-map <small>オフライン · APIキー不要</small></header><h1>鉄道路線図を作る</h1>
+<p class="purpose">指定した範囲の線路をSVGやGeoJSONで取り出せます。施設の案内図に目印を加えたり、地図に特定の路線だけを重ねたりできます。</p>
+<h2 class="use-case">使用例　東京周辺の地図に山手線だけを表示する</h2>
+<p>東京周辺の線路を表示しています。「山手線だけ表示」で路線を絞り込めます。路線名を空にして「地図を描く」を押すと、全路線に戻ります。</p><section><form><label>地域<select id="area"><option value="0">東京</option><option value="1">大阪</option><option value="2">福岡</option></select></label><label>路線名（任意）<input id="q" placeholder="山手線"></label><label>線の色<input type="color" value="#007b72" id="color"></label><button>地図を描く</button><button type="button" id="try">山手線だけ表示</button><button type="reset">初期値に戻す</button></form><div id="error" role="alert"></div><div id="graphic"></div><div id="rows" aria-live="polite"></div><button type="button" id="copy">先頭3件のJSONをコピー</button> <span role="status" id="message"></span><details><summary>JSON を見る</summary><pre id="result"></pre></details></section>
 <footer>国土交通省「国土数値情報（鉄道データ）」2025年度版を加工 · CC BY 4.0<details><summary>出典・利用条件</summary><pre># Attribution / 出典
 MIT License applies to code. Retain this notice with the data.
 国土交通省「国土数値情報（鉄道データ）」2025年度版を加工して作成。
@@ -115,7 +119,7 @@ function createRailIndex(sections) {
         const max = options.radiusMeters === undefined
             ? Infinity
             : positive(options.radiusMeters, true), limit = count(options.limit ?? 1);
-        const cos = scale(lat);
+        const cos = Math.abs(lat) === 90 ? 0 : scale(lat);
         const hits = new Map(), seen = new Set();
         function visit(i) {
             if (seen.has(i))
@@ -132,7 +136,8 @@ function createRailIndex(sections) {
                 const dx = (u - x) * cos, dy = v - y;
                 // Clamp projection to the finite segment, including repeated vertices.
                 const f = Math.max(0, Math.min(1, ((lng - x) * cos * dx + (lat - y) * dy) / (dx * dx + dy * dy || 1)));
-                const a = x + f * (u - x), b = y + f * dy;
+                // Preserve the input endpoint exactly for zero-radius searches.
+                const a = f === 1 ? u : x + f * (u - x), b = f === 1 ? v : y + f * dy;
                 const d = Math.hypot((a - lng) * cos, b - lat) * meters;
                 if (d <= max &&
                     (!best ||
@@ -154,7 +159,7 @@ function createRailIndex(sections) {
         let radius = Math.min(max, 1000);
         overflow.forEach(visit);
         for (;;) {
-            const h = radius / meters, w = h / Math.max(1e-10, cos);
+            const h = radius / meters, w = cos === 0 ? Infinity : h / cos;
             const full = w > 2 || h > 2;
             if (full)
                 all.forEach(visit);
@@ -206,10 +211,14 @@ function clip(a, b, [w, s, e, n]) {
         if (low > high)
             return null;
     }
-    return [
-        low === 0 ? a : [a[0] + low * dx, a[1] + low * dy],
-        high === 1 ? b : [a[0] + high * dx, a[1] + high * dy],
+    // A tangent point has no length and cannot form a visible line.
+    if (low >= high || (!dx && !dy))
+        return null;
+    const at = (t) => [
+        Math.min(e, Math.max(w, a[0] + t * dx)),
+        Math.min(n, Math.max(s, a[1] + t * dy)),
     ];
+    return [low === 0 ? a : at(low), high === 1 ? b : at(high)];
 }
 function visible(o) {
     const result = [];
@@ -219,13 +228,27 @@ function visible(o) {
         if (!accepts(section, o))
             continue;
         const c = section.coordinates;
+        if (o.sections) {
+            if (c.length < 2)
+                throw new RangeError('A section needs two or more points');
+            for (const [lng, lat] of c)
+                checkPoint({ lat, lng });
+        }
         if (!o.bounds) {
             result.push(section);
             continue;
         }
+        const [w, s, e, n] = o.bounds;
+        const inside = (p) => p[0] >= w && p[0] <= e && p[1] >= s && p[1] <= n;
         let part = [];
         for (let i = 1; i < c.length; i++) {
-            const pair = clip(c[i - 1], c[i], o.bounds);
+            const a0 = c[i - 1], b0 = c[i];
+            if ((a0[0] < w && b0[0] < w) || (a0[0] > e && b0[0] > e) ||
+                (a0[1] < s && b0[1] < s) || (a0[1] > n && b0[1] > n))
+                continue;
+            if (a0[0] === b0[0] && a0[1] === b0[1])
+                continue;
+            const pair = inside(a0) && inside(b0) ? [a0, b0] : clip(a0, b0, o.bounds);
             if (!pair)
                 continue;
             const [a, b] = pair, last = part.at(-1);
@@ -321,7 +344,15 @@ function renderRailMap(o = {}) {
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),num=id=>val(id)===''?NaN:Number(val(id))
 const row=s=>[s.name,s.prefecture+' · '+s.lines.map(l=>l.name).join(' / '),s.roman||'']
 let widget
+el('copy').onclick=async()=>{
+ const result=el('result')
+ if(!result.textContent)return
+ try{await navigator.clipboard.writeText(result.textContent);el('message').textContent='コピーしました'}
+ catch{result.closest('details').open=true;window.getSelection().selectAllChildren(result);el('message').textContent='選択しました。Ctrl / ⌘ + C でコピー'}
+}
 function show(rows,data){
+el('message').textContent=''
+el('copy').disabled=false
 el('rows').replaceChildren()
 if(!rows.length)el('rows').textContent='該当する候補がありません'
 for(const values of rows){
@@ -333,8 +364,10 @@ function run(e){
 e?.preventDefault()
 el('error').textContent=''
 try{const bounds=[[139.61,35.595,139.85,35.76],[135.4,34.62,135.59,34.76],[130.32,33.55,130.48,33.64]][num('area')];const opts={bounds,line:val("q")||undefined,color:val("color")};const f=railGeoJSON(opts);show([[f.features.length+' 区間','GeoJSON 先頭3件','']],f.features.slice(0,3));el('graphic').innerHTML=renderRailMap(opts)}
-catch(error){el('rows').replaceChildren();el('graphic').replaceChildren();el('result').textContent='';el('error').textContent=error.message}
+catch(error){el('message').textContent='';el('copy').disabled=true;el('rows').replaceChildren();el('graphic').replaceChildren();el('result').textContent='';el('error').textContent='入力内容を確認してもう一度お試しください。'}
 }
+el('try').onclick=()=>{el('area').value=0;el('q').value='山手線';run()}
+document.querySelector('form').onreset=()=>queueMicrotask(run)
 document.querySelector('form').onsubmit=run
 run()
 })()

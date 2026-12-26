@@ -58,3 +58,22 @@ test('color restrictions', () => {
     a.renderRailMap({ sections, color: () => '#00ff00' }).includes('#00ff00'),
   );
 });
+
+const clipToBox = coordinates => a.railGeoJSON({
+  bounds: [0,0,2,2], sections: [{line:'X',operator:'Y',coordinates}],
+}).features.map(f=>f.geometry.coordinates);
+
+test('ignore point contacts and preserve paths along an edge', () => {
+  assert.deepEqual(clipToBox([[-1,1],[1,-1]]), []);
+  assert.deepEqual(clipToBox([[0,0],[0,0],[0,2],[0,3]]), [[[0,0],[0,2]]]);
+  assert.deepEqual(clipToBox([[-1,2],[3,2]]), [[[0,2],[2,2]]]);
+});
+test('a path leaving and re-entering the viewport produces separate lines', () => {
+  assert.deepEqual(clipToBox([[1,1],[3,1],[3,2],[1,2]]), [
+    [[1,1],[2,1]], [[2,2],[1,2]],
+  ]);
+});
+test('reject incomplete or invalid custom sections', () => {
+  assert.throws(()=>clipToBox([[0,0]]),RangeError);
+  assert.throws(()=>clipToBox([[0,0],[NaN,2]]),RangeError);
+});

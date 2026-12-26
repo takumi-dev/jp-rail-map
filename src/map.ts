@@ -50,10 +50,13 @@ function clip(
     else high = Math.min(high, q / p);
     if (low > high) return null;
   }
-  return [
-    low === 0 ? a : [a[0] + low * dx, a[1] + low * dy],
-    high === 1 ? b : [a[0] + high * dx, a[1] + high * dy],
+  // A tangent point has no length and cannot form a visible line.
+  if (low >= high || (!dx && !dy)) return null;
+  const at = (t: number): Position => [
+    Math.min(e, Math.max(w, a[0] + t * dx)),
+    Math.min(n, Math.max(s, a[1] + t * dy)),
   ];
+  return [low === 0 ? a : at(low), high === 1 ? b : at(high)];
 }
 function visible(o: MapOptions) {
   const result: RailSection[] = [];
@@ -61,13 +64,24 @@ function visible(o: MapOptions) {
   for (const section of o.sections ?? railSections()) {
     if (!accepts(section, o)) continue;
     const c = section.coordinates;
+    if (o.sections) {
+      if (c.length < 2) throw new RangeError('A section needs two or more points');
+      for (const [lng, lat] of c) checkPoint({lat, lng});
+    }
     if (!o.bounds) {
       result.push(section);
       continue;
     }
+    const [w, s, e, n] = o.bounds;
+    const inside = (p: Position) =>
+      p[0] >= w && p[0] <= e && p[1] >= s && p[1] <= n;
     let part: Position[] = [];
     for (let i = 1; i < c.length; i++) {
-      const pair = clip(c[i - 1], c[i], o.bounds);
+      const a0 = c[i - 1], b0 = c[i];
+      if ((a0[0] < w && b0[0] < w) || (a0[0] > e && b0[0] > e) ||
+          (a0[1] < s && b0[1] < s) || (a0[1] > n && b0[1] > n)) continue;
+      if (a0[0] === b0[0] && a0[1] === b0[1]) continue;
+      const pair = inside(a0) && inside(b0) ? [a0,b0] : clip(a0, b0, o.bounds);
       if (!pair) continue;
       const [a, b] = pair,
         last = part.at(-1);
