@@ -8,6 +8,10 @@ Export Japanese railway lines within a bounding box as SVG or GeoJSON for a loca
 
 Filter the Tokyo map to 山手線, then clear the line name to see nearby lines again.
 
+Check the section count after filtering a line. Select **スマホ幅の要約を見る** for a narrow preview of up to three results. Switch back for all fields.
+
+<img src="docs/views/compact.svg" width="360" alt="地図の線路区間 · jp-rail-map">
+
 ## Quick start
 
 The standalone HTML demo works offline. A standalone preview archive includes the data. For a regular local build, pass both tarballs as shown below. After publication npm resolves `@takumi_dev/jp-rail-data` automatically.
