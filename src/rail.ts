@@ -1,4 +1,5 @@
-import { packed } from '@takumi_dev/jp-rail-data';
+import { railSections, type Position, type RailSection } from '@takumi_dev/jp-rail-data';
+export type { Position, RailSection };
 import {
   checkPoint,
   meters,
@@ -7,12 +8,6 @@ import {
   count,
   type Point,
 } from './geo.js';
-export type Position = readonly [longitude: number, latitude: number];
-export interface RailSection {
-  operator: string;
-  line: string;
-  coordinates: readonly Position[];
-}
 export interface RailFilter {
   operator?: string;
   line?: string;
@@ -28,37 +23,6 @@ export interface RailHit extends Point {
   distanceMeters: number;
   sectionIndex: number;
   segmentIndex: number;
-}
-let data: RailSection[] | undefined;
-/** Coordinates use GeoJSON order. Treat the shared snapshot as immutable. */
-export function railSections(): readonly RailSection[] {
-  if (!data) {
-    const [lines, paths] = JSON.parse(packed) as [
-      [string, string][],
-      [number, string][],
-    ];
-    data = paths.map(([i, s]) => {
-      let offset = 0,
-        x = 0,
-        y = 0;
-      function delta() {
-        let n = 0,
-          shift = 0,
-          b;
-        do {
-          b = s.charCodeAt(offset++) - 63;
-          n |= (b & 31) << shift;
-          shift += 5;
-        } while (b >= 32);
-        return (n >>> 1) ^ -(n & 1);
-      }
-      const coordinates: Position[] = [];
-      while (offset < s.length)
-        coordinates.push([(x += delta()) / 1e5, (y += delta()) / 1e5]);
-      return { operator: lines[i][0], line: lines[i][1], coordinates };
-    });
-  }
-  return data;
 }
 export function accepts(section: RailSection, options: RailFilter) {
   return (

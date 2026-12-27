@@ -20,7 +20,7 @@ N02-25_GML.zip SHA-256 aaf76af133b2e771e538fabc4646d2e443dc1d5a67b221382a28d744e
 This is an independent derivative. It does not imply endorsement.
 
 RailroadSection LineStrings encoded as delta pairs at 1e-5 degrees. Swapped the reversed operator and line attributes for えちぜん鉄道 / 三国芦原線. Features can represent tunnels, viaducts or multiple tracks with one line.
-</pre></details></footer></main>
+</pre></details><p><a href="maps/google-maps.html">Google Mapsで使う例</a> · <a href="maps/leaflet.html">Leafletで使う例</a></p></footer></main>
 <script>
 'use strict';
 (()=>{
@@ -56,30 +56,45 @@ const packed = "[[[\"沖縄都市モノレール\",\"沖縄都市モノレール
 
 
 
-let data;
-/** Coordinates use GeoJSON order. Treat the shared snapshot as immutable. */
-function railSections() {
-    if (!data) {
-        const [lines, paths] = JSON.parse(packed);
-        data = paths.map(([i, s]) => {
-            let offset = 0, x = 0, y = 0;
-            function delta() {
-                let n = 0, shift = 0, b;
-                do {
-                    b = s.charCodeAt(offset++) - 63;
-                    n |= (b & 31) << shift;
-                    shift += 5;
-                } while (b >= 32);
-                return (n >>> 1) ^ -(n & 1);
-            }
-            const coordinates = [];
-            while (offset < s.length)
-                coordinates.push([(x += delta()) / 1e5, (y += delta()) / 1e5]);
-            return { operator: lines[i][0], line: lines[i][1], coordinates };
-        });
-    }
-    return data;
+
+let cached;
+
+// 区間ごとに原点から差分を累積し、GeoJSONと同じ経度・緯度順で返す。
+function decodeSection(path) {
+  let offset = 0, lng = 0, lat = 0;
+  function delta() {
+    let value = 0, shift = 0, chunk;
+    do {
+      chunk = path.charCodeAt(offset++) - 63;
+      value |= (chunk & 31) << shift;
+      shift += 5;
+    } while (chunk >= 32);
+    return (value >>> 1) ^ -(value & 1);
+  }
+
+  const coordinates = [];
+  while (offset < path.length) {
+    lng += delta();
+    lat += delta();
+    coordinates.push([lng / 100000, lat / 100000]);
+  }
+  return coordinates;
 }
+
+// 検索用の索引は利用側で作り、展開済みの区間だけを共有する。
+function railSections() {
+  if (!cached) {
+    const [lines, sections] = JSON.parse(packed);
+    cached = sections.map(([index, path]) => {
+      const [operator, line] = lines[index];
+      return { operator, line, coordinates: decodeSection(path) };
+    });
+  }
+  return cached;
+}
+
+
+
 function accepts(section, options) {
     return ((options.line === undefined || options.line === section.line) &&
         (options.operator === undefined || options.operator === section.operator) &&
@@ -186,6 +201,7 @@ function nearestRailways(lat, lng, options) {
 function isNearRailway(lat, lng, radiusMeters, filter = {}) {
     return (nearestRailways(lat, lng, { ...filter, radiusMeters, limit: 1 }).length > 0);
 }
+
 
 
 

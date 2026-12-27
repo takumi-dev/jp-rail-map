@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Mapsで山手線を表示 | jp-rail-map</title>
+<style>body{max-width:850px;margin:1.5rem auto;padding:0 1rem;font:16px/1.6 system-ui}#map{height:55vh;min-height:300px}input,button{font:inherit;padding:.5rem;max-width:100%}a{color:#067}</style>
+<h1>Google Mapsで山手線を表示する</h1>
+<p>Google Maps JavaScript APIが有効な、ご自身のブラウザ向けAPIキーを入力して読み込んでください。APIキーは保存しません。キーにはHTTPリファラーとAPIの制限を設定してください。Google Mapsの利用条件と課金は利用者の契約に従います。キーを入力してボタンを押すまではGoogle APIを呼び出しません。</p>
+<label>APIキー <input id="key" type="password" autocomplete="off"></label>
+<button id="load">地図を読み込む</button>
+<p id="message" role="status" aria-live="polite"></p>
+<div id="map" role="region" aria-label="山手線地図"></div>
+<p>国土交通省「国土数値情報（鉄道データ）」2025年度版を加工 · CC BY 4.0。鉄道路線の形状データで、経路案内・運行情報ではありません。</p>
+<p><a href="../index.html">オフラインデモに戻る</a> · <a href="https://developers.google.com/maps/documentation/javascript/datalayer">Google Maps 公式資料</a></p>
+<script src="rail-map.js"></script>
+<script src="map-layers.js"></script>
+<script>
+const button = document.querySelector('#load');
+const keyField = document.querySelector('#key');
+const message = document.querySelector('#message');
+button.addEventListener('click', () => {
+  const key = keyField.value.trim();
+  if (!key) { message.textContent = 'APIキーを入力してください。'; return; }
+  button.disabled = true;
+  keyField.value = '';
+  message.textContent = 'Google Mapsを読み込んでいます…';
+  globalThis.gm_authFailure = () => {
+    message.textContent = '認証に失敗しました。キーやAPIの設定を確認し、ページを再読み込みしてください。';
+  };
+  globalThis.initializeRailMap = async () => {
+    try {
+      await google.maps.importLibrary('maps');
+      const map = new google.maps.Map(document.querySelector('#map'), { center: { lat: 35.68, lng: 139.76 }, zoom: 12 });
+      RailMapExamples.googleLayer(map, google.maps);
+      message.textContent = '地図を表示しました。';
+    } catch {
+      message.textContent = '地図を表示できませんでした。ページを再読み込みしてください。';
+    }
+  };
+  const script = document.createElement('script');
+  script.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({ key, loading: 'async', callback: 'initializeRailMap', v: 'weekly' });
+  script.async = true;
+  script.onerror = () => { message.textContent = 'Google Mapsを読み込めませんでした。ページを再読み込みしてください。'; };
+  document.head.append(script);
+});
+</script>
+</html>

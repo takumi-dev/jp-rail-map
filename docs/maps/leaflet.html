@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leafletで山手線を表示 | jp-rail-map</title>
+<style>body{max-width:850px;margin:1.5rem auto;padding:0 1rem;font:16px/1.6 system-ui}#map{height:55vh;min-height:300px}button{font:inherit;padding:.6rem}a{color:#067}</style>
+<h1>Leafletで山手線の線路を表示する</h1>
+<p>山手線の線路をGeoJSONで重ねます。ボタンを押すまでLeafletと外部タイルは読み込みません。鉄道路線の形状であり、運行・経路案内ではありません。</p>
+<button id="load">地図を読み込む</button>
+<p id="message" role="status" aria-live="polite"></p>
+<div id="map" role="region" aria-label="山手線地図"></div>
+<p>国土交通省「国土数値情報（鉄道データ）」2025年度版を加工 · CC BY 4.0</p>
+<p><a href="../index.html">オフラインデモに戻る</a> · <a href="https://leafletjs.com/reference-1.9.4.html#geojson">Leaflet 公式資料</a></p>
+<script src="rail-map.js"></script>
+<script src="map-layers.js"></script>
+<script>
+const button = document.getElementById('load'), message = document.getElementById('message');
+button.addEventListener('click', () => {
+  button.disabled = true; message.textContent = '地図を読み込んでいます…';
+  const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.append(css);
+  const script=document.createElement('script'); script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  script.onload=()=>{
+    try {
+      const map=L.map('map').setView([35.68,139.76],12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+        maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      const layer=RailMapExamples.leafletLayer(map,L);
+      if(layer.getBounds().isValid()) map.fitBounds(layer.getBounds());
+      message.textContent='地図を表示しました。';
+    } catch {message.textContent='地図を表示できませんでした。再読み込みしてください。';}
+  };
+  script.onerror=()=>{message.textContent='Leafletを読み込めませんでした。再読み込みしてください。';};
+  document.head.append(script);
+});
+</script>
+</html>
