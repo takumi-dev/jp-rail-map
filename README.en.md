@@ -20,7 +20,7 @@ Check the section count after filtering a line. Select **スマホ幅の要約�
 
 ## Quick start
 
-Open [the demo](docs/index.html) in a browser to try it offline. npm installs `@takumi_dev/jp-rail-data` automatically with this package.
+Open [the demo](docs/index.html) in a browser to try it offline. npm installs `jp-rail-data` automatically with this package.
 
 ```sh
 npm install jp-rail-map
@@ -29,7 +29,7 @@ npm install jp-rail-map
 Before npm registration, after the GitHub releases are available, install the exact shared data and library tarballs together:
 
 ```sh
-npm install https://github.com/takumi-dev/jp-rail-data/releases/download/v0.2.0/takumi_dev-jp-rail-data-0.2.0.tgz https://github.com/takumi-dev/jp-rail-map/releases/download/v0.1.0/jp-rail-map-0.1.0.tgz
+npm install https://github.com/takumi-dev/jp-rail-data/releases/download/v0.2.1/jp-rail-data-0.2.1.tgz https://github.com/takumi-dev/jp-rail-map/releases/download/v0.1.0/jp-rail-map-0.1.0.tgz
 ```
 
 
@@ -134,7 +134,7 @@ console.log(map.features[0]?.geometry.type, map.features[0]?.properties.line); /
 
 ## Scope and accuracy
 
-For all track coordinates, import `railSections()` from `@takumi_dev/jp-rail-data`. See the [jp-rail-data usage example](https://github.com/takumi-dev/jp-rail-data/blob/main/README.en.md#usage).
+For all track coordinates, import `railSections()` from `jp-rail-data`. See the [jp-rail-data usage example](https://github.com/takumi-dev/jp-rail-data/blob/main/README.en.md#usage).
 
 21,933 sections across 596 operator/line pairs. Geometry arrays use [longitude, latitude]. Treat the shared snapshot as read-only. Bounds are [west, south, east, north].
 

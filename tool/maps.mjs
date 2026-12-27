@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const read = p => readFileSync(p, 'utf8');
 const { version } = JSON.parse(read('package.json'));
 const modules = JSON.parse(read('tool/modules.json'));
-const entry = new URL(import.meta.resolve('@takumi_dev/jp-rail-data'));
+const entry = new URL(import.meta.resolve('jp-rail-data'));
 const code = modules.map(name => {
   const module = name === 'rail-data' ? read(new URL('./snapshot.js', entry)) + '\n' + read(entry) : read('dist/' + name + '.js');
   const stripped = module

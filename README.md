@@ -20,7 +20,7 @@
 
 ## 使い方
 
-[docs/index.html](docs/index.html) はブラウザで開くだけで試せます。アプリに導入すると、共通データ `@takumi_dev/jp-rail-data` も自動でインストールされます。
+[docs/index.html](docs/index.html) はブラウザで開くだけで試せます。アプリに導入すると、共通データ `jp-rail-data` も自動でインストールされます。
 
 ```sh
 npm install jp-rail-map
@@ -29,7 +29,7 @@ npm install jp-rail-map
 npm登録前（GitHub Release公開後）は、共有データと本体の同じ版を同時にインストールできます。
 
 ```sh
-npm install https://github.com/takumi-dev/jp-rail-data/releases/download/v0.2.0/takumi_dev-jp-rail-data-0.2.0.tgz https://github.com/takumi-dev/jp-rail-map/releases/download/v0.1.0/jp-rail-map-0.1.0.tgz
+npm install https://github.com/takumi-dev/jp-rail-data/releases/download/v0.2.1/jp-rail-data-0.2.1.tgz https://github.com/takumi-dev/jp-rail-map/releases/download/v0.1.0/jp-rail-map-0.1.0.tgz
 ```
 
 
@@ -140,7 +140,7 @@ railGeoJSON は範囲で切り抜いた線形、renderRailMap は SVG 文字列�
 
 ## データと精度
 
-全国の線路の座標列を直接取得するには、[jp-rail-data の使い方（`railSections()`）](https://github.com/takumi-dev/jp-rail-data#使い方)をご覧ください。この関数は `@takumi_dev/jp-rail-data` からインポートします。
+全国の線路の座標列を直接取得するには、[jp-rail-data の使い方（`railSections()`）](https://github.com/takumi-dev/jp-rail-data#使い方)をご覧ください。この関数は `jp-rail-data` からインポートします。
 
 全国21,933区間、事業者と路線名の組合せ596件。座標配列は経度・緯度順です。共有データは読み取り専用として扱ってください。 範囲は西端の経度、南端の緯度、東端の経度、北端の緯度の順です。
 

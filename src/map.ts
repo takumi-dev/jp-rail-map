@@ -1,4 +1,4 @@
-import { railSections } from '@takumi_dev/jp-rail-data';
+import { railSections } from 'jp-rail-data';
 import {
   accepts,
   type RailFilter,

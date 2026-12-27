@@ -38,7 +38,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@takumi_dev/jp-rail-data": "0.2.0"
+    "jp-rail-data": "0.2.1"
   },
   "repository": {
     "type": "git",
