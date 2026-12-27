@@ -149,3 +149,7 @@ npm run demo
 ```
 
 Use Node 22.14+ or 24. See [contributing](CONTRIBUTING.md) and [data credits](NOTICE.md). Code is MIT.
+
+The main demo also has a live Leaflet map. Select a region, line and color; then click the map button to overlay the same GeoJSON. External map resources are loaded only after the user clicks, and the offline SVG remains available.
+
+For prototyping, Google documents a no-cost [Maps Demo Key](https://developers.google.com/maps/documentation/javascript/get-api-key); for production, use your own restricted API key. Follow the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) for the visible map tiles.

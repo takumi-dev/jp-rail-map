@@ -155,3 +155,7 @@ npm run demo
 ```
 
 Node 22.14以降または24を推奨します。[開発手順](CONTRIBUTING.md)と[出典](NOTICE.md)もご覧ください。コードはMITライセンスです。
+
+メインデモでも「実地図を表示（Leaflet）」を押すと、地域・路線名・線の色の変更が地図に反映されます。利用者がボタンを押すまで外部通信はありません。地図が利用できない場合もSVGを使用できます。
+
+試作時はGoogle公式の [Maps Demo Keyの案内](https://developers.google.com/maps/documentation/javascript/get-api-key) も参照できます。本番では自身の制限付きキーを使用してください。OpenStreetMapのタイルは [利用規約](https://operations.osmfoundation.org/policies/tiles/) に従い、表示範囲のみを通常のブラウザキャッシュで読み込みます。

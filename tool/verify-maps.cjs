@@ -13,7 +13,7 @@ const { pathToFileURL } = require('node:url');
      await route.fulfill({contentType:'application/javascript',body:
        'globalThis.google={maps:{Map:class {},Data:class {addGeoJson(data){globalThis.mapData=data;}setStyle(style){globalThis.mapStyle=style;}},importLibrary:async()=>({})}};globalThis.initializeRailMap();'});
    }else if(url.hostname==='unpkg.com'&&url.pathname.endsWith('.js')){
-     await route.fulfill({contentType:'application/javascript',body:'globalThis.L={map:()=>({setView(){return this;},fitBounds(){}}),tileLayer:()=>({addTo(){}}),geoJSON:(data,options)=>{globalThis.mapData=data;globalThis.mapStyle=options.style;return {addTo(){return this;},getBounds(){return {isValid:()=>true};}}}};'});
+     await route.fulfill({contentType:'application/javascript',body:'globalThis.L={map:()=>({setView(){return this;},fitBounds(){}}),tileLayer:()=>({addTo(){}}),geoJSON:(data,options)=>{globalThis.mapData=data;globalThis.mapStyle=options.style;return {addTo(){return this;},remove(){},getBounds(){return {isValid:()=>true};}}}};'});
    }else if(url.hostname==='unpkg.com'&&url.pathname.endsWith('.css')){
      await route.fulfill({contentType:'text/css',body:''});
    }else {await route.abort();errors.push('Unexpected external request: '+url.hostname);}
@@ -40,6 +40,22 @@ const { pathToFileURL } = require('node:url');
   assert.deepEqual(leaflet.data,google.data);
   assert.equal(leaflet.style.color,'#448929');
   assert.ok(requests.every(x=>x==='unpkg.com'));
+  requests=[];
+  await page.goto(pathToFileURL('docs/index.html').href);
+  assert.deepEqual(requests,[]);
+  await page.locator('#try').click();
+  await page.locator('#live-load').click();
+  await page.waitForFunction(()=>document.getElementById('live-status').textContent.includes('区間を地図に表示しました'));
+  const main=await page.evaluate(()=>({data:mapData,style:mapStyle}));
+  assert.deepEqual(main.data,leaflet.data);
+  await page.locator('#area').selectOption('1');
+  await page.locator('#q').fill('');
+  await page.locator('#color').fill('#ff0000');
+  await page.getByRole('button',{name:'地図を描く',exact:true}).click();
+  const osaka=await page.evaluate(()=>({data:mapData,style:mapStyle}));
+  assert.notDeepEqual(osaka.data,main.data);
+  assert.equal(osaka.style.color,'#ff0000');
+  assert.ok(osaka.data.features.length>0);
   assert.deepEqual(errors,[]);
   console.log('Both map providers receive identical GeoJSON. No real requests or credentials.');
  }finally{await browser.close();}
