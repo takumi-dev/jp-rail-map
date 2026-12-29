@@ -2,7 +2,7 @@
 
 指定した範囲の線路をSVGやGeoJSONで取り出せます。施設の案内図に目印を加えたり、地図に特定の路線だけを重ねたりできます。TypeScriptで利用でき、オフラインで動作します。APIキーは不要です。
 
-[English](README.en.md) · [デモ](docs/index.html) · [サンプル](example/main.ts) · [出典](NOTICE.md)
+[English](README.en.md) · [デモ](https://takumi-dev.github.io/jp-rail-map/) · [サンプル](example/main.ts) · [出典](NOTICE.md)
 
 ## こんな使い方ができます
 
@@ -20,13 +20,13 @@
 
 ## 使い方
 
-[docs/index.html](docs/index.html) はブラウザで開くだけで試せます。アプリに導入すると、共通データ `jp-rail-data` も自動でインストールされます。
+[公開デモ](https://takumi-dev.github.io/jp-rail-map/) をブラウザで開いて試せます。ダウンロードしたリポジトリの `docs/index.html` でもSVGのオフライン表示が可能です。アプリに導入すると、共通データ `jp-rail-data` も自動でインストールされます。
 
 ```sh
 npm install jp-rail-map
 ```
 
-npm登録前（GitHub Release公開後）は、共有データと本体の同じ版を同時にインストールできます。
+npmを直接利用できない環境では、GitHub Releaseの固定版から共有データと本体をインストールすることもできます。
 
 ```sh
 npm install https://github.com/takumi-dev/jp-rail-data/releases/download/v0.2.1/jp-rail-data-0.2.1.tgz https://github.com/takumi-dev/jp-rail-map/releases/download/v0.1.0/jp-rail-map-0.1.0.tgz

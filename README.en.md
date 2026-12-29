@@ -2,7 +2,7 @@
 
 Export Japanese railway lines within a bounding box as SVG or GeoJSON for a location guide or map overlay. Works offline in TypeScript without an API key.
 
-[日本語](README.md) · [Demo](docs/index.html) · [Example](example/main.ts) · [Data](NOTICE.md)
+[日本語](README.md) · [Demo](https://takumi-dev.github.io/jp-rail-map/) · [Example](example/main.ts) · [Data](NOTICE.md)
 
 ## What you can build
 
@@ -20,13 +20,13 @@ Check the section count after filtering a line. Select **スマホ幅の要約�
 
 ## Quick start
 
-Open [the demo](docs/index.html) in a browser to try it offline. npm installs `jp-rail-data` automatically with this package.
+Open [the live demo](https://takumi-dev.github.io/jp-rail-map/) in a browser. The downloaded repository's `docs/index.html` also supports offline SVG rendering. npm installs `jp-rail-data` automatically with this package.
 
 ```sh
 npm install jp-rail-map
 ```
 
-Before npm registration, after the GitHub releases are available, install the exact shared data and library tarballs together:
+If direct npm access is unavailable, you can alternatively install the exact shared data and library tarballs from GitHub Releases:
 
 ```sh
 npm install https://github.com/takumi-dev/jp-rail-data/releases/download/v0.2.1/jp-rail-data-0.2.1.tgz https://github.com/takumi-dev/jp-rail-map/releases/download/v0.1.0/jp-rail-map-0.1.0.tgz
